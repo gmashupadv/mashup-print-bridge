@@ -218,7 +218,7 @@ I preset (`AppConfig.labelPresets`) sono layout riusabili salvati dall'utente, e
 }
 ```
 
-Per-printer fields: `role` (`fiscal` | `label` | `receipt`, used by the UI; routing uses driver capabilities), `connection.deviceName` (OS printer name, required by `os-printer`), `connection.spoolDir` / `connection.logDir` (cartella di ascolto e cartella LOG di axonFPiD, richieste da `axon-fpid`), optional `paper` and `template` (label layout overrides; defaults in `printing/defaults.ts`).
+Per-printer fields: `copiesOneByOne` (etichette: una copia per invio con 1,5s di pausa, ignorando `printLabelCopies`/`printLabelBatch` — per la Toshiba B-FV4T, che in sequenza tronca la seconda etichetta e si blocca sia con `^PQ` sia con formati ripetuti), `role` (`fiscal` | `label` | `receipt`, used by the UI; routing uses driver capabilities), `connection.deviceName` (OS printer name, required by `os-printer`), `connection.spoolDir` / `connection.logDir` (cartella di ascolto e cartella LOG di axonFPiD, richieste da `axon-fpid`), optional `paper` and `template` (label layout overrides; defaults in `printing/defaults.ts`).
 
 `labelPresets` è la libreria dei layout etichetta, condivisa fra tutte le stampanti; `config.ts:sanitizePresets()` scarta le voci malformate (anche quelle che arrivano da un file importato).
 

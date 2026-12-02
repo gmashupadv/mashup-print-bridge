@@ -196,6 +196,24 @@ export function PrinterCard({
       )}
 
       {printer.role === 'label' && (
+        <label className="flex items-start gap-1.5 text-sm mb-3">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={printer.copiesOneByOne === true}
+            onChange={(e) => onChange({ ...printer, copiesOneByOne: e.target.checked })}
+          />
+          <span>
+            Copie una alla volta
+            <span className="block text-xs text-gray-500">
+              Per stampanti che con più copie tagliano la seconda etichetta o si bloccano (es. Toshiba
+              B-FV4T). Più lento: circa 1,5 s fra un&apos;etichetta e l&apos;altra.
+            </span>
+          </span>
+        </label>
+      )}
+
+      {printer.role === 'label' && (
         <LabelTemplatePanel
           paper={printer.paper}
           template={printer.template}

@@ -26,6 +26,13 @@ export interface PrinterConfig {
   deptMapping: Record<string, number>
   paper?: PaperConfig
   template?: LabelTemplate
+  /**
+   * Etichette: manda le copie una alla volta (un invio per copia, con pausa)
+   * invece dell'invio unico. Serve alle teste che in sequenza perdono la
+   * posizione dell'etichetta (Toshiba B-FV4T in emulazione ZPL): la seconda
+   * esce troncata e la stampante si blocca. Più lento, quindi opt-in.
+   */
+  copiesOneByOne?: boolean
 }
 
 export interface AppConfig {

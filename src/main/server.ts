@@ -26,7 +26,14 @@ export interface ManagedPrinter {
 export interface ServerOptions {
   getPrinters: () => ManagedPrinter[]
   version: string
+  /** Pausa fra una copia e l'altra con `copiesOneByOne` (test: 0). */
+  copyPauseMs?: number
 }
+
+/** Tempo lasciato alla testa per finire l'etichetta e riallinearsi prima della successiva. */
+const DEFAULT_COPY_PAUSE_MS = 1500
+
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 
 function capabilityError(printer: ManagedPrinter, cap: Capability): string {
   return `La stampante '${printer.config.id}' non supporta l'operazione '${cap}'`
@@ -75,6 +82,7 @@ function hasControlChars(s: string): boolean {
 export function buildServer(opts: ServerOptions): FastifyInstance {
   const app = Fastify({ logger: false })
   const { getPrinters, version } = opts
+  const copyPauseMs = opts.copyPauseMs ?? DEFAULT_COPY_PAUSE_MS
 
   // Header CORS/PNA su ogni risposta delle route reali (GET/POST).
   app.addHook('onRequest', async (req, reply) => {
@@ -288,9 +296,10 @@ export function buildServer(opts: ServerOptions): FastifyInstance {
       const driver = resolved.printer.driver
       let copiesPrinted = 0
       try {
-        // Copie native (^PQ su ZPL): un invio solo. Ripetere la connessione per
-        // ogni copia sulla porta 9100 fa perdere etichette alle teste lente.
-        if (driver.printLabelCopies) {
+        // Copie in un invio solo dove il driver lo sa fare: ripetere la connessione
+        // per ogni copia sulla 9100 fa perdere etichette alle teste lente. Con
+        // copiesOneByOne (Toshiba) si fa il contrario: una copia per invio, con pausa.
+        if (driver.printLabelCopies && !pc.copiesOneByOne) {
           const res = await driver.printLabelCopies(label, layout, copies)
           return {
             ...res,
@@ -300,6 +309,7 @@ export function buildServer(opts: ServerOptions): FastifyInstance {
         }
         let last: PrintResult | null = null
         for (let i = 0; i < copies; i++) {
+          if (i > 0 && pc.copiesOneByOne) await sleep(copyPauseMs)
           last = await driver.printLabel!(label, layout)
           if (!last.success) break
           copiesPrinted++
@@ -351,11 +361,12 @@ export function buildServer(opts: ServerOptions): FastifyInstance {
         // anche nel caso limite in cui il numero d'ordine contenga "{value}".
         const label: LabelData = { name: data.orderNumber, price: data.remaining, barcode: data.barcode || undefined }
         const jobs = copyLabels.map((copy) => ({ label, layout: buildDepositLabelLayout(data, copy, paper) }))
-        if (driver.printLabelBatch) {
+        if (driver.printLabelBatch && !pc.copiesOneByOne) {
           res = await driver.printLabelBatch(jobs)
           copiesPrinted = res.success ? jobs.length : 0
         } else {
-          for (const job of jobs) {
+          for (const [i, job] of jobs.entries()) {
+            if (i > 0 && pc.copiesOneByOne) await sleep(copyPauseMs)
             res = await driver.printLabel!(job.label, job.layout)
             if (!res.success) break
             copiesPrinted++

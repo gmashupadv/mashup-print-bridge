@@ -449,6 +449,27 @@ describe('POST /print-label', () => {
     expect(res.json()).toMatchObject({ copiesRequested: 7, copiesPrinted: 7 })
   })
 
+  it('copiesOneByOne: ignora le copie native e manda una copia per invio, con pausa', async () => {
+    // Toshiba B-FV4T: in sequenza perde la posizione dell'etichetta e si blocca.
+    const driver = makeMockDriver()
+    const printLabelCopies = vi.fn()
+    ;(driver as unknown as Record<string, unknown>).printLabelCopies = printLabelCopies
+    const opts = makeOpts(driver)
+    const base = opts.getPrinters()[0]
+    const t0 = Date.now()
+    const app = buildServer({
+      ...opts,
+      copyPauseMs: 20,
+      getPrinters: () => [{ ...base, config: { ...base.config, copiesOneByOne: true } }],
+    })
+    const res = await app.inject({ method: 'POST', url: '/print-label', payload: { ...payload, copies: 3 } })
+    expect(res.statusCode).toBe(200)
+    expect(printLabelCopies).not.toHaveBeenCalled()
+    expect((driver.printLabel as ReturnType<typeof vi.fn>).mock.calls.length).toBe(3)
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(38) // 2 pause fra 3 copie
+    expect(res.json()).toMatchObject({ copiesRequested: 3, copiesPrinted: 3 })
+  })
+
   it('le copie native rispettano il clamp a 50', async () => {
     const driver = makeMockDriver()
     const printLabelCopies = vi.fn(async () => ({
