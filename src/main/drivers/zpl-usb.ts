@@ -7,7 +7,7 @@ import type {
   PrinterDriver, DriverConfig, PrinterStatus, PrintResult,
   LabelData, LabelLayout, LabelJob, Capability,
 } from './interface'
-import { buildLabelZpl } from '../printing/zpl'
+import { buildLabelZpl, repeatLabelZpl } from '../printing/zpl'
 
 export interface ZplUsbDeps {
   send(deviceName: string, data: Buffer, timeout: number): Promise<void>
@@ -82,12 +82,12 @@ export class ZplUsbDriver implements PrinterDriver {
     return this.printLabelCopies(label, layout, 1)
   }
 
-  /** Copie native con ^PQ: un solo job nello spooler. */
+  /** Copie: N formati ^XA…^XZ in un solo job nello spooler (vedi repeatLabelZpl). */
   async printLabelCopies(label: LabelData, layout: LabelLayout, copies: number): Promise<PrintResult> {
     try {
       const device = this.device()
       const qty = Math.max(1, Math.trunc(Number(copies) || 1))
-      const zpl = buildLabelZpl(label, layout, undefined, qty)
+      const zpl = repeatLabelZpl(label, layout, qty)
       await (await this.deps()).send(device, Buffer.from(zpl, 'utf-8'), this.timeout(1))
       return { ...OK }
     } catch (err: unknown) {

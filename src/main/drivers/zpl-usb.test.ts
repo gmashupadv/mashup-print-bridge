@@ -31,13 +31,14 @@ describe('ZplUsbDriver', () => {
     expect(calls[0].data).not.toContain('^PQ')
   })
 
-  it('le copie sono un solo job con ^PQ', async () => {
+  it('le copie sono un solo job con il formato ripetuto, senza ^PQ', async () => {
     const { driver, send, calls } = makeDriver()
     await driver.connect(cfg)
     const res = await driver.printLabelCopies(label, layout, 5)
     expect(res.success).toBe(true)
     expect(send).toHaveBeenCalledTimes(1)
-    expect(calls[0].data).toContain('^PQ5')
+    expect(calls[0].data).not.toContain('^PQ')
+    expect(calls[0].data.match(/\^XA/g)).toHaveLength(5)
   })
 
   it('batch: più formati in un solo job', async () => {

@@ -7,7 +7,7 @@ import type {
   PrinterDriver, DriverConfig, PrinterStatus, PrintResult,
   LabelData, LabelLayout, LabelJob, Capability,
 } from './interface'
-import { buildLabelZpl } from '../printing/zpl'
+import { buildLabelZpl, repeatLabelZpl } from '../printing/zpl'
 import { sendTcp } from './escpos-network'
 
 export interface ZplDeps {
@@ -76,7 +76,8 @@ export class ZplNetworkDriver implements PrinterDriver {
   }
 
   /**
-   * Copie native: un solo formato con ^PQ, una sola connessione alla 9100.
+   * Copie: N formati ^XA…^XZ in un solo invio, una sola connessione alla 9100
+   * (vedi repeatLabelZpl: niente ^PQ, che le emulazioni Toshiba gestiscono male).
    * Il timeout va scalato sulla quantità — la testa accetta i byte subito ma
    * chiude la connessione solo dopo aver sfornato le etichette.
    */
@@ -84,7 +85,7 @@ export class ZplNetworkDriver implements PrinterDriver {
     const cfg = this.requireCfg()
     try {
       const qty = Math.max(1, Math.trunc(Number(copies) || 1))
-      const zpl = buildLabelZpl(label, layout, undefined, qty)
+      const zpl = repeatLabelZpl(label, layout, qty)
       await this.deps.send(cfg.ip, cfg.port, cfg.timeout * qty, Buffer.from(zpl, 'utf-8'))
       return { ...OK }
     } catch (err: unknown) {

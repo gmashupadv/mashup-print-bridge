@@ -31,14 +31,15 @@ describe('ZplNetworkDriver — copie', () => {
     expect(calls[0].data).not.toContain('^PQ')
   })
 
-  it('printLabelCopies apre UNA sola connessione e delega le copie a ^PQ', async () => {
+  it('printLabelCopies apre UNA sola connessione e ripete il formato senza ^PQ', async () => {
     // Il punto della correzione: niente più N connessioni alla 9100 per N copie.
     const { driver, send, calls } = makeDriver()
     await driver.connect(cfg)
     const res = await driver.printLabelCopies(label, layout, 20)
     expect(res.success).toBe(true)
     expect(send).toHaveBeenCalledTimes(1)
-    expect(calls[0].data).toContain('^PQ20,0,0,N')
+    expect(calls[0].data).not.toContain('^PQ')
+    expect(calls[0].data.match(/\^XA/g)).toHaveLength(20)
   })
 
   it('scala il timeout sulla quantità: la testa chiude solo a etichette finite', async () => {

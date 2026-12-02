@@ -62,6 +62,17 @@ function barcodeField(
 }
 
 /**
+ * Copie da inviare in UN solo invio: lo stesso formato ripetuto N volte.
+ * Non si usa ^PQ: su alcune emulazioni ZPL (Toshiba TEC) la prima etichetta
+ * esce e poi la stampante si blocca. N formati consecutivi sono ZPL di base,
+ * li capisce qualunque testa, e restano una sola connessione/un solo job.
+ */
+export function repeatLabelZpl(label: LabelData, layout: LabelLayout, copies: number): string {
+  const qty = Math.max(1, Math.min(9999, Math.trunc(Number(copies) || 1)))
+  return buildLabelZpl(label, layout).repeat(qty)
+}
+
+/**
  * ZPL di un'etichetta. `copies > 1` usa ^PQ, il contatore NATIVO della stampante:
  * un solo formato inviato una sola volta, ripetuto dalla testa. È molto più
  * affidabile che riaprire la 9100 N volte — le teste accettano una connessione
