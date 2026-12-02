@@ -7,6 +7,7 @@ import { DitronKeycodeDriver } from './ditron-keycode'
 import { EscPosNetworkDriver } from './escpos-network'
 import { ZplNetworkDriver } from './zpl-network'
 import { OsPrinterDriver } from './os-printer'
+import { ZplUsbDriver } from './zpl-usb'
 import { AxonFpidDriver } from './axon-fpid'
 
 const DRIVERS: Record<string, () => PrinterDriver> = {
@@ -17,6 +18,7 @@ const DRIVERS: Record<string, () => PrinterDriver> = {
   'escpos-network': () => new EscPosNetworkDriver(),
   'zpl-network': () => new ZplNetworkDriver(),
   'os-printer': () => new OsPrinterDriver(),
+  'zpl-usb': () => new ZplUsbDriver(),
   'axon-fpid': () => new AxonFpidDriver(),
 }
 

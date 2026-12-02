@@ -16,7 +16,7 @@ const ROLES: Array<{ value: PrinterRole; label: string }> = [
 // Driver sensati per ruolo: la UI filtra, il server resta la vera guardia (409)
 const DRIVERS_BY_ROLE: Record<PrinterRole, string[]> = {
   fiscal: ['epson-fpmate', 'ditron-keycode', 'ditron-streamwec', 'axon-fpid'],
-  label: ['os-printer', 'escpos-network', 'zpl-network'],
+  label: ['os-printer', 'zpl-usb', 'escpos-network', 'zpl-network'],
   receipt: ['escpos-network', 'os-printer'],
 }
 
@@ -171,7 +171,7 @@ export function PrinterCard({
         onTest={() => runTest('status')}
         showTestButton={false}
         mode={
-          printer.driver === 'os-printer'
+          printer.driver === 'os-printer' || printer.driver === 'zpl-usb'
             ? 'system'
             : printer.driver === 'axon-fpid'
               ? 'spool'
